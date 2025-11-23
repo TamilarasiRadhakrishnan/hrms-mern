@@ -1,0 +1,33 @@
+import React, { useEffect, useState } from 'react';
+import api from '../services/api';
+
+export default function Teams(){
+  const [teams, setTeams] = useState([]);
+  const [name, setName] = useState('');
+
+  async function load(){ const res = await api.get('/teams'); setTeams(res.data); }
+
+  useEffect(()=>{ load(); }, []);
+
+  async function create(e){
+    e.preventDefault();
+    await api.post('/teams', { name, description: '' });
+    setName('');
+    load();
+  }
+
+  return (
+    <div>
+      <form onSubmit={create} className="bg-white p-4 rounded shadow mb-4">
+        <input value={name} onChange={e=>setName(e.target.value)} placeholder="Team name" className="p-2 border mr-2" />
+        <button className="px-3 py-1 bg-green-600 text-white rounded">Create</button>
+      </form>
+      <div className="bg-white p-4 rounded shadow">
+        <ul>
+          {teams.map(t=> <li key={t._id} className="p-2 border-b">{t.name}</li> )}
+        </ul>
+      </div>
+    </div>
+  );
+}
+EOF

@@ -1,0 +1,35 @@
+import React, { useState, useEffect } from 'react';
+import api from '../services/api';
+
+export default function EmployeeForm({ editing, onSaved }) {
+  const [first_name, setFirst] = useState('');
+  const [last_name, setLast] = useState('');
+  const [email, setEmail] = useState('');
+  const [phone, setPhone] = useState('');
+
+  useEffect(()=>{
+    if (editing) {
+      setFirst(editing.first_name||''); setLast(editing.last_name||''); setEmail(editing.email||''); setPhone(editing.phone||'');
+    } else { setFirst(''); setLast(''); setEmail(''); setPhone(''); }
+  }, [editing]);
+
+  async function submit(e){
+    e.preventDefault();
+    if (editing) await api.put(`/employees/${editing._id}`, { first_name, last_name, email, phone });
+    else await api.post('/employees', { first_name, last_name, email, phone });
+    onSaved && onSaved();
+  }
+
+  return (
+    <form onSubmit={submit} className="bg-white p-4 rounded shadow">
+      <div className="grid grid-cols-2 gap-2">
+        <input value={first_name} onChange={e=>setFirst(e.target.value)} placeholder="First" className="p-2 border" />
+        <input value={last_name} onChange={e=>setLast(e.target.value)} placeholder="Last" className="p-2 border" />
+        <input value={email} onChange={e=>setEmail(e.target.value)} placeholder="Email" className="p-2 border col-span-2" />
+        <input value={phone} onChange={e=>setPhone(e.target.value)} placeholder="Phone" className="p-2 border col-span-2" />
+      </div>
+      <div className="mt-2"><button className="px-4 py-2 bg-blue-600 text-white rounded">Save</button></div>
+    </form>
+  );
+}
+EOF
